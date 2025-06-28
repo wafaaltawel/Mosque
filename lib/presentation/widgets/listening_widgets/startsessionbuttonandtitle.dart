@@ -63,7 +63,7 @@ class StartSessionButtonAndTitle extends StatelessWidget {
             child: Text(
               "بدء جلسة تسميع",
               style: FontStyles.bodyText.copyWith(
-                fontSize: 18,
+                fontSize: 12,
                 color: Colors.white,
               ),
             ),

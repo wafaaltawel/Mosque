@@ -20,7 +20,7 @@ void main() {
 
   final mainRepo = MainRepository(apiService);
   final authRepo = AuthRepository(apiService); // ✅ مستودع تسجيل الدخول
-  final teacherRepo = TeacherRepository(apiService); 
+  final teacherRepo = TeacherRepository(apiService);
 
   runApp(
     // للتجريب
@@ -51,12 +51,12 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'منصة الحلقات',
-      theme: ThemeData(fontFamily: 'Cairo'), 
+      theme: ThemeData(fontFamily: 'Almarai'),
       routes: {
-        '/':(_) => const SplashScreen(),
+        '/': (_) => const SplashScreen(),
         '/login': (_) => const LoginScreen(),
         '/home': (_) => const HomeScreen(),
-        '/main': (_) => const MainScreen(), 
+        '/main': (_) => const MainScreen(),
         '/attendance': (_) => const AttendanceScreen(),
       },
     );
