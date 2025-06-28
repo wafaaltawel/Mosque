@@ -53,9 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (_) => MainBloc(mainRepo)..add(LoadMainData()),
-        ),
+        BlocProvider(create: (_) => MainBloc(mainRepo)..add(LoadMainData())),
         BlocProvider(
           create: (_) => ListeningBloc(listeningRepo)..add(LoadListening()),
         ),
@@ -67,7 +65,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             if (mainData.groups.isEmpty) {
               return EmptyStateWidget(
-            
                 icon: Icons.info_outline,
                 title: "عذراً، لا يوجد أي بيانات لعرضها حالياً.",
                 subtitle: "يرجى المحاولة مرة أخرى لاحقاً.",
@@ -79,7 +76,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             if (group.students.isEmpty) {
               return EmptyStateWidget(
-               
                 icon: Icons.group_off,
                 title: "لا يوجد طلاب في هذه المجموعة.",
                 subtitle: "يرجى إضافة طلاب أو اختيار مجموعة أخرى.",
@@ -88,12 +84,8 @@ class _HomeScreenState extends State<HomeScreen> {
             }
 
             return BlocProvider(
-              create: (_) => AttendanceBloc(
-                attendanceRepo,
-                group.students,
-                1,
-                group.id,
-              ),
+              create: (_) =>
+                  AttendanceBloc(attendanceRepo, group.students, 1, group.id),
               child: buildScaffold(),
             );
           }
@@ -132,38 +124,31 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
- 
-
   Widget buildScaffold() {
     return Scaffold(
       backgroundColor: const Color(0xfff3f6fb),
       appBar: CustomAppBar(),
       body: IndexedStack(
         index: currentIndex,
-        children: const [
-          ListeningScreen(),
-          MainScreen(),
-          AttendanceScreen(),
-        ],
+        children: const [ListeningScreen(), MainScreen(), AttendanceScreen()],
       ),
       bottomNavigationBar: BottomNavigationBar(
-  currentIndex: currentIndex,
-  selectedItemColor: const Color(0xFF2b836b),
-  unselectedItemColor: Colors.grey,
+        currentIndex: currentIndex,
+        selectedItemColor: const Color(0xFF2b836b),
+        unselectedItemColor: Colors.grey,
 
-  selectedLabelStyle: FontStyles.bodyText,
-  unselectedLabelStyle: FontStyles.bodyText,
+        selectedLabelStyle: FontStyles.bodyText.copyWith(fontSize: 16),
+        unselectedLabelStyle: FontStyles.bodyText.copyWith(fontSize: 16),
 
-  onTap: (index) {
-    setState(() => currentIndex = index);
-  },
-  items: const [
-    BottomNavigationBarItem(icon: Icon(Icons.book), label: 'التسميع'),
-    BottomNavigationBarItem(icon: Icon(Icons.home), label: 'الرئيسية'),
-    BottomNavigationBarItem(icon: Icon(Icons.check), label: 'الحضور'),
-  ],
-),
-
+        onTap: (index) {
+          setState(() => currentIndex = index);
+        },
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.book), label: 'التسميع'),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'الرئيسية'),
+          BottomNavigationBarItem(icon: Icon(Icons.check), label: 'الحضور'),
+        ],
+      ),
     );
   }
 }
