@@ -26,6 +26,7 @@ class CustomTextField extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
+            fontFamily: 'Almarai',
             color: Colors.white,
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -35,6 +36,7 @@ class CustomTextField extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         TextField(
+          style: TextStyle(fontFamily: 'Almarai'),
           controller: controller,
           obscureText: obscureText,
           textAlign: TextAlign.right,
