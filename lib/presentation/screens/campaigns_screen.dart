@@ -53,12 +53,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
                 subtitle: Text(campaign.mosque.name),
                 onTap: () async {
                   await _saveCampaignId(campaign.id);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Campaign ID saved: \\${campaign.id}'),
-                    ),
-                  );
-                  // You can navigate or trigger further actions here
+                  Navigator.pushReplacementNamed(context, '/groups');
                 },
               );
             },
