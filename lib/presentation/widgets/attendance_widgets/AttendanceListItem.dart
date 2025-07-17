@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:quran/core/constants/EducationalClassText.dart';
 import 'package:quran/core/constants/fonts.dart';
-import 'package:quran/data/models/main_data_model.dart';
+import 'package:quran/data/models/my_group_model.dart';
 
 class AttendanceListItem extends StatelessWidget {
-  final StudentModel student;
+  final MyStudent student;
   final int? selectedDelay;
   final Function(int) onSetDelay;
 
@@ -33,7 +33,6 @@ class AttendanceListItem extends StatelessWidget {
                 label: 'متأخر',
                 delayValue: 500,
                 textStyle: FontStyles.bodyText.copyWith(fontSize: 18),
-
                 selected: selectedDelay,
                 color: Colors.orange,
               ),
@@ -50,13 +49,11 @@ class AttendanceListItem extends StatelessWidget {
                 label: 'حاضر',
                 delayValue: 0,
                 textStyle: FontStyles.bodyText.copyWith(fontSize: 18),
-
                 selected: selectedDelay,
                 color: Colors.lightBlue,
               ),
             ],
           ),
-
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

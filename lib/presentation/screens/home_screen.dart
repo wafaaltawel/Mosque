@@ -6,20 +6,17 @@ import 'package:quran/core/constants/fonts.dart';
 import 'package:quran/core/network/api_service.dart';
 import 'package:quran/core/network/dio_helper.dart';
 import 'package:quran/data/repositories/attendancer_repository.dart';
-import 'package:quran/data/repositories/listening_repository.dart';
 import 'package:quran/data/repositories/main_repositries.dart';
 import 'package:quran/presentation/blocs/attendance/attendance_bloc.dart';
-import 'package:quran/presentation/blocs/listening/listening_bloc.dart';
-import 'package:quran/presentation/blocs/listening/listening_event.dart';
 import 'package:quran/presentation/blocs/main/main_bloc.dart';
 import 'package:quran/presentation/blocs/main/main_event.dart';
 import 'package:quran/presentation/blocs/main/main_state.dart';
 import 'package:quran/presentation/blocs/teacher/teacher_bloc.dart';
 import 'package:quran/presentation/blocs/teacher/teacher_event.dart';
-import 'package:quran/presentation/screens/listening_screen.dart';
 import 'package:quran/presentation/screens/main_screen.dart';
 import 'package:quran/presentation/screens/attendance_screen.dart';
 import 'package:quran/presentation/widgets/home_widgets/buildEmptyState.dart';
+import 'package:quran/data/models/my_group_model.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -32,7 +29,6 @@ class _HomeScreenState extends State<HomeScreen> {
   int currentIndex = 1;
 
   late final MainRepository mainRepo;
-  late final ListeningRepository listeningRepo;
   late final AttendanceRepository attendanceRepo;
 
   @override
@@ -42,7 +38,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final apiService = ApiService(dio);
 
     mainRepo = MainRepository(apiService);
-    listeningRepo = ListeningRepository(apiService);
     attendanceRepo = AttendanceRepository(apiService);
 
     // تحميل بيانات الأستاذ
@@ -56,36 +51,44 @@ class _HomeScreenState extends State<HomeScreen> {
         if (state is MainGroupSelected) {
           final group = state.group;
           final students = state.students;
-          return Scaffold(
-            backgroundColor: const Color(0xfff3f6fb),
-            appBar: CustomAppBar(),
-            body: IndexedStack(
-              index: currentIndex,
-              children: [ListeningScreen(), MainScreen(), AttendanceScreen()],
+          final campaignId = 0; // TODO: get campaignId if available
+          final groupId = group.id;
+          return BlocProvider(
+            create: (_) => AttendanceBloc(
+              attendanceRepo,
+              List<MyStudent>.from(students),
+              campaignId,
+              groupId,
             ),
-            bottomNavigationBar: BottomNavigationBar(
-              currentIndex: currentIndex,
-              selectedItemColor: const Color(0xFF2b836b),
-              unselectedItemColor: Colors.grey,
-              selectedLabelStyle: FontStyles.bodyText.copyWith(fontSize: 16),
-              unselectedLabelStyle: FontStyles.bodyText.copyWith(fontSize: 16),
-              onTap: (index) {
-                setState(() => currentIndex = index);
-              },
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.book),
-                  label: 'التسميع',
+            child: Scaffold(
+              backgroundColor: const Color(0xfff3f6fb),
+              appBar: CustomAppBar(),
+              body: IndexedStack(
+                index: currentIndex,
+                children: [const MainScreen(), const AttendanceScreen()],
+              ),
+              bottomNavigationBar: BottomNavigationBar(
+                currentIndex: currentIndex,
+                selectedItemColor: const Color(0xFF2b836b),
+                unselectedItemColor: Colors.grey,
+                selectedLabelStyle: FontStyles.bodyText.copyWith(fontSize: 16),
+                unselectedLabelStyle: FontStyles.bodyText.copyWith(
+                  fontSize: 16,
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.home),
-                  label: 'الرئيسية',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.check),
-                  label: 'الحضور',
-                ),
-              ],
+                onTap: (index) {
+                  setState(() => currentIndex = index);
+                },
+                items: const [
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.home),
+                    label: 'الرئيسية',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.check),
+                    label: 'الحضور',
+                  ),
+                ],
+              ),
             ),
           );
         }
@@ -114,8 +117,12 @@ class _HomeScreenState extends State<HomeScreen> {
           }
 
           return BlocProvider(
-            create: (_) =>
-                AttendanceBloc(attendanceRepo, group.students, 1, group.id),
+            create: (_) => AttendanceBloc(
+              attendanceRepo,
+              List<MyStudent>.from(group.students),
+              1,
+              group.id,
+            ),
             child: buildScaffold(),
           );
         }
@@ -159,21 +166,43 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: CustomAppBar(),
       body: IndexedStack(
         index: currentIndex,
-        children: const [ListeningScreen(), MainScreen(), AttendanceScreen()],
+        children: [
+          const MainScreen(),
+          Builder(
+            builder: (context) {
+              final mainState = context.watch<MainBloc>().state;
+              if (mainState is MainGroupSelected) {
+                final group = mainState.group;
+                final students = List<MyStudent>.from(mainState.students);
+                final campaignId = 0; // TODO: get campaignId if available
+                final groupId = group.id;
+                return BlocProvider(
+                  create: (_) => AttendanceBloc(
+                    attendanceRepo,
+                    List<MyStudent>.from(group.students),
+                    campaignId,
+                    groupId,
+                  ),
+                  child: Builder(
+                    builder: (context) => const AttendanceScreen(),
+                  ),
+                );
+              }
+              return const AttendanceScreen();
+            },
+          ),
+        ],
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
         selectedItemColor: const Color(0xFF2b836b),
         unselectedItemColor: Colors.grey,
-
         selectedLabelStyle: FontStyles.bodyText.copyWith(fontSize: 16),
         unselectedLabelStyle: FontStyles.bodyText.copyWith(fontSize: 16),
-
         onTap: (index) {
           setState(() => currentIndex = index);
         },
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.book), label: 'التسميع'),
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'الرئيسية'),
           BottomNavigationBarItem(icon: Icon(Icons.check), label: 'الحضور'),
         ],

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran/core/constants/fonts.dart';
+import 'package:quran/data/models/my_group_model.dart';
 import 'package:quran/presentation/blocs/attendance/attendance_bloc.dart';
+import 'package:quran/presentation/blocs/main/main_bloc.dart';
+import 'package:quran/presentation/blocs/main/main_state.dart';
 import 'package:quran/presentation/widgets/attendance_widgets/AttendanceListItem.dart';
 import 'package:quran/presentation/widgets/attendance_widgets/StatusSubmitButton.dart';
 
@@ -23,52 +26,79 @@ class _AttendancePageState extends State<AttendanceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bloc = context.read<AttendanceBloc>();
-    final students = bloc.students;
-    final campaignId = bloc.campaignId;
-    final groupId = bloc.groupId;
-
+    final mainState = context.watch<MainBloc>().state;
+    List<MyStudent> students = [];
+    int? campaignId;
+    int? groupId;
+    if (mainState is MainGroupSelected) {
+      students = List<MyStudent>.from(mainState.students);
+      groupId = mainState.group.id;
+      print('AttendanceScreen students: ${students.length}');
+    } else {
+      print(
+        'AttendanceScreen: MainBloc state is not MainGroupSelected, state: ${mainState.runtimeType}',
+      );
+    }
+    // fallback: show empty if not available
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
         children: [
-          Text(
-            'التفقد والحضور',
-           style:  FontStyles.bodyText,
-          ),
+          Text('التفقد والحضور', style: FontStyles.bodyText),
           const SizedBox(height: 10),
           Expanded(
             child: students.isEmpty
                 ? ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      Center(
+                    children: [
+                      const Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             SizedBox(height: 80),
-                            Icon(Icons.info_outline,
-                                size: 48, color: Colors.grey),
+                            Icon(
+                              Icons.info_outline,
+                              size: 48,
+                              color: Colors.grey,
+                            ),
                             SizedBox(height: 8),
                             Text(
                               'لا يوجد طلاب في هذه المجموعة',
-                              style:
-                                  TextStyle(fontSize: 16, color: Colors.grey),
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey,
+                              ),
                             ),
                           ],
                         ),
                       ),
+                      if (!(mainState is MainGroupSelected))
+                        const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text(
+                            'يرجى اختيار مجموعة من صفحة المجموعات أولاً',
+                            style: TextStyle(color: Colors.red, fontSize: 16),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                     ],
                   )
-                : ListView.separated(
+                : ListView.builder(
                     itemCount: students.length,
-                    separatorBuilder: (_, __) => const Divider(),
                     itemBuilder: (context, index) {
                       final s = students[index];
-                      return AttendanceListItem(
-                        student: s,
-                        selectedDelay: selectedDelay(s.id),
-                        onSetDelay: (delay) => setDelay(s.id, delay),
+                      print(
+                        'Building AttendanceListItem for student: ${s.firstName} ${s.lastName}',
+                      );
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: index == students.length - 1 ? 0 : 12,
+                        ),
+                        child: AttendanceListItem(
+                          student: s,
+                          selectedDelay: selectedDelay(s.id),
+                          onSetDelay: (delay) => setDelay(s.id, delay),
+                        ),
                       );
                     },
                   ),
@@ -76,8 +106,8 @@ class _AttendancePageState extends State<AttendanceScreen> {
           const SizedBox(height: 10),
           StatusSubmitButton(
             delays: delays,
-            campaignId: campaignId,
-            groupId: groupId,
+            campaignId: campaignId ?? 0,
+            groupId: groupId ?? 0,
           ),
         ],
       ),

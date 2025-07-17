@@ -7,8 +7,12 @@ class AttendanceRepository {
 
   AttendanceRepository(this.api);
 
-  Future<void> sendAttendance(int groupId, int campaignId, List<AttendanceModel> list) async {
-    final url = '${AppConstants.baseUrl}/attendance/$groupId/$campaignId/batch-update';
+  Future<void> sendAttendance(
+    int groupId,
+    int campaignId,
+    List<AttendanceModel> list,
+  ) async {
+    final url = '${AppConstants.baseUrl}/attendance/batch-update';
 
     final payload = list.map((e) => e.toJson()).toList();
 
