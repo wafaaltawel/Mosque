@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:quran/core/constants/EducationalClassText.dart';
 import 'package:quran/core/constants/fonts.dart';
-import 'package:quran/data/models/main_data_model.dart';
+import 'package:quran/data/models/my_group_model.dart';
 
 class StudentsList extends StatelessWidget {
-  final List<StudentModel> students;
+  final List<MyStudent> students;
 
   const StudentsList({super.key, required this.students});
 

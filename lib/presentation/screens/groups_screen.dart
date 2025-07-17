@@ -4,6 +4,9 @@ import 'package:quran/core/network/dio_helper.dart';
 import 'package:quran/data/models/my_group_model.dart';
 import 'package:quran/data/repositories/main_repositries.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:quran/presentation/blocs/main/main_bloc.dart';
+import 'package:quran/presentation/blocs/main/main_event.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({Key? key}) : super(key: key);
@@ -54,8 +57,14 @@ class _GroupsScreenState extends State<GroupsScreen> {
               return ListTile(
                 title: Text(group.title),
                 subtitle: Text('Students: \\${group.students.length}'),
-                onTap: () {
-                  // TODO: handle group selection
+                onTap: () async {
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setInt('group_id', group.id);
+                  // Save group and students in Bloc state
+                  context.read<MainBloc>().add(
+                    SetSelectedGroup(group, group.students),
+                  );
+                  Navigator.pushReplacementNamed(context, '/home');
                 },
               );
             },

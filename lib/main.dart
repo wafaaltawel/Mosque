@@ -6,6 +6,7 @@ import 'package:quran/data/repositories/teacher_repository.dart';
 import 'package:quran/presentation/blocs/auth/auth_bloc.dart';
 
 import 'package:quran/presentation/blocs/teacher/teacher_bloc.dart';
+import 'package:quran/presentation/blocs/main/main_bloc.dart';
 import 'package:quran/presentation/screens/attendance_screen.dart';
 import 'package:quran/presentation/screens/home_screen.dart';
 import 'package:quran/presentation/screens/login_screen.dart';
@@ -25,12 +26,13 @@ void main() {
   final teacherRepo = TeacherRepository(apiService);
 
   runApp(
-    // للتجريب
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => AuthBloc(authRepo)),
-        // BlocProvider(create: (_) => MainBloc(mainRepo)..add(LoadMainData())),
         BlocProvider(create: (_) => TeacherBloc(teacherRepo)),
+        BlocProvider(
+          create: (_) => MainBloc(mainRepo),
+        ), // Provide MainBloc globally
       ],
       child: const MyApp(),
     ),

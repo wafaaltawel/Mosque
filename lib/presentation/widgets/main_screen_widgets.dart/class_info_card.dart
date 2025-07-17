@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../../data/models/main_data_model.dart';
+import '../../../data/models/my_group_model.dart';
 
 class ClassInfoCard extends StatelessWidget {
-  final MainDataModel data;
+  final MyGroup group;
 
-  const ClassInfoCard({super.key, required this.data});
+  const ClassInfoCard({super.key, required this.group});
 
   @override
   Widget build(BuildContext context) {
@@ -20,13 +20,10 @@ class ClassInfoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
-data.groups.isNotEmpty ? data.groups[0].title : 'لا يوجد عنوان مجموعة' ,
+            group.title,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
-          Text(
-            "${data.firstName} ${data.lastName}",
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
-          ),
+          // You can add more info here if needed
         ],
       ),
     );

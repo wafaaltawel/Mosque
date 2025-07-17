@@ -51,76 +51,105 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => MainBloc(mainRepo)..add(LoadMainData())),
-        BlocProvider(
-          create: (_) => ListeningBloc(listeningRepo)..add(LoadListening()),
-        ),
-      ],
-      child: BlocBuilder<MainBloc, MainState>(
-        builder: (context, state) {
-          if (state is MainLoaded) {
-            final mainData = state.data;
+    return BlocBuilder<MainBloc, MainState>(
+      builder: (context, state) {
+        if (state is MainGroupSelected) {
+          final group = state.group;
+          final students = state.students;
+          return Scaffold(
+            backgroundColor: const Color(0xfff3f6fb),
+            appBar: CustomAppBar(),
+            body: IndexedStack(
+              index: currentIndex,
+              children: [ListeningScreen(), MainScreen(), AttendanceScreen()],
+            ),
+            bottomNavigationBar: BottomNavigationBar(
+              currentIndex: currentIndex,
+              selectedItemColor: const Color(0xFF2b836b),
+              unselectedItemColor: Colors.grey,
+              selectedLabelStyle: FontStyles.bodyText.copyWith(fontSize: 16),
+              unselectedLabelStyle: FontStyles.bodyText.copyWith(fontSize: 16),
+              onTap: (index) {
+                setState(() => currentIndex = index);
+              },
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.book),
+                  label: 'التسميع',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.home),
+                  label: 'الرئيسية',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.check),
+                  label: 'الحضور',
+                ),
+              ],
+            ),
+          );
+        }
+        // fallback to old logic if no group selected
+        if (state is MainLoaded) {
+          final mainData = state.data;
 
-            if (mainData.groups.isEmpty) {
-              return EmptyStateWidget(
-                icon: Icons.info_outline,
-                title: "عذراً، لا يوجد أي بيانات لعرضها حالياً.",
-                subtitle: "يرجى المحاولة مرة أخرى لاحقاً.",
-                onRetry: () => context.read<MainBloc>().add(LoadMainData()),
-              );
-            }
-
-            final group = mainData.groups[0];
-
-            if (group.students.isEmpty) {
-              return EmptyStateWidget(
-                icon: Icons.group_off,
-                title: "لا يوجد طلاب في هذه المجموعة.",
-                subtitle: "يرجى إضافة طلاب أو اختيار مجموعة أخرى.",
-                onRetry: () => context.read<MainBloc>().add(LoadMainData()),
-              );
-            }
-
-            return BlocProvider(
-              create: (_) =>
-                  AttendanceBloc(attendanceRepo, group.students, 1, group.id),
-              child: buildScaffold(),
+          if (mainData.groups.isEmpty) {
+            return EmptyStateWidget(
+              icon: Icons.info_outline,
+              title: "عذراً، لا يوجد أي بيانات لعرضها حالياً.",
+              subtitle: "يرجى المحاولة مرة أخرى لاحقاً.",
+              onRetry: () => context.read<MainBloc>().add(LoadMainData()),
             );
           }
 
-          if (state is MainLoading) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          } else if (state is MainError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    state.message,
-                    style: const TextStyle(fontSize: 16, color: Colors.red),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () {
-                      context.read<MainBloc>().add(LoadMainData());
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2b836b),
-                    ),
-                    child: const Text('إعادة المحاولة'),
-                  ),
-                ],
-              ),
+          final group = mainData.groups[0];
+
+          if (group.students.isEmpty) {
+            return EmptyStateWidget(
+              icon: Icons.group_off,
+              title: "لا يوجد طلاب في هذه المجموعة.",
+              subtitle: "يرجى إضافة طلاب أو اختيار مجموعة أخرى.",
+              onRetry: () => context.read<MainBloc>().add(LoadMainData()),
             );
           }
 
-          return const SizedBox.shrink();
-        },
-      ),
+          return BlocProvider(
+            create: (_) =>
+                AttendanceBloc(attendanceRepo, group.students, 1, group.id),
+            child: buildScaffold(),
+          );
+        }
+
+        if (state is MainLoading) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        } else if (state is MainError) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  state.message,
+                  style: const TextStyle(fontSize: 16, color: Colors.red),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    context.read<MainBloc>().add(LoadMainData());
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2b836b),
+                  ),
+                  child: const Text('إعادة المحاولة'),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return const SizedBox.shrink();
+      },
     );
   }
 

@@ -11,6 +11,12 @@ class MainLoaded extends MainState {
   MainLoaded(this.data);
 }
 
+class MainGroupSelected extends MainState {
+  final dynamic group;
+  final List<dynamic> students;
+  MainGroupSelected(this.group, this.students);
+}
+
 class MainError extends MainState {
   final String message;
   MainError(this.message);
