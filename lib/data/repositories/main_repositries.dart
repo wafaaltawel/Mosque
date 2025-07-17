@@ -1,5 +1,9 @@
 import '../../core/network/api_service.dart';
 import '../models/main_data_model.dart';
+import 'package:quran/data/models/campaign_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dio/dio.dart';
+import 'package:quran/core/constants/baseUrl.dart';
 
 class MainRepository {
   final ApiService api;
@@ -8,6 +12,23 @@ class MainRepository {
 
   Future<MainDataModel> getMainData() {
     return api.fetchMainData();
+  }
+
+  Future<List<CampaignModel>> fetchMyCampaigns() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+    if (token == null) throw Exception('No access token');
+
+    final response = await api.dio.get(
+      '${AppConstants.baseUrl}/campaigns/my-campaigns',
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    );
+    final data = response.data;
+    if (data is List) {
+      return data.map((e) => CampaignModel.fromJson(e)).toList();
+    } else {
+      throw Exception('Unexpected response format');
+    }
   }
 }
 

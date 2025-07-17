@@ -9,14 +9,14 @@ class TeacherBloc extends Bloc<TeacherEvent, TeacherState> {
   TeacherBloc(this.repo) : super(TeacherInitial()) {
     on<LoadTeacherProfile>((event, emit) async {
       emit(TeacherLoading());
-  try {
-    final teacher = await repo.getProfile();
-    emit(TeacherLoaded(teacher));
-  } catch (e, stackTrace) {
-    print('❌ خطأ أثناء جلب بيانات الأستاذ: $e');
-    print(stackTrace);
-    emit(TeacherError('فشل تحميل بيانات الأستاذ'));
-  }
+      try {
+        final teacher = await repo.getProfile();
+        emit(TeacherLoaded(teacher));
+      } catch (e, stackTrace) {
+        print('❌ خطأ أثناء جلب بيانات الأستاذ: $e');
+        print(stackTrace);
+        emit(TeacherError('فشل تحميل بيانات الأستاذ dsf'));
+      }
     });
   }
 }

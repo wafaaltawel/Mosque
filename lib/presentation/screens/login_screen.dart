@@ -54,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     await SessionManager.setTeacherId(teacherId);
 
                     // ثم الانتقال
-                    Navigator.pushReplacementNamed(context, '/home');
+                    Navigator.pushReplacementNamed(context, '/campaigns');
                   } else if (state is TeacherError) {
                     ScaffoldMessenger.of(
                       context,

@@ -11,6 +11,7 @@ import 'package:quran/presentation/screens/home_screen.dart';
 import 'package:quran/presentation/screens/login_screen.dart';
 import 'package:quran/presentation/screens/main_screen.dart';
 import 'package:quran/presentation/screens/splash_screen.dart';
+import 'package:quran/presentation/screens/campaigns_screen.dart';
 import 'core/network/api_service.dart';
 import 'core/network/dio_helper.dart';
 
@@ -58,6 +59,7 @@ class MyApp extends StatelessWidget {
         '/home': (_) => const HomeScreen(),
         '/main': (_) => const MainScreen(),
         '/attendance': (_) => const AttendanceScreen(),
+        '/campaigns': (_) => const CampaignsScreen(),
       },
     );
   }

@@ -14,8 +14,8 @@ class TeacherModel {
   final String? addressArea;
   final String? addressStreet;
   final String? addressBuilding;
-  final String? preservedParts;
-  final String? partsTestedByEndowments;
+  final List<String>? preservedParts;
+  final List<String>? partsTestedByEndowments;
   final String? imageUrl;
   final bool? isMojaz;
   final bool? isWorking;
@@ -25,7 +25,7 @@ class TeacherModel {
   final String role;
   final String createdAt;
   final String updatedAt;
-  final String userType;
+  final String? userType;
 
   TeacherModel({
     required this.id,
@@ -58,7 +58,6 @@ class TeacherModel {
   });
 
   factory TeacherModel.fromJson(Map<String, dynamic> json) {
-  try {
     return TeacherModel(
       id: json['id'] ?? 0,
       educationalLevel: json['educational_level'],
@@ -75,8 +74,12 @@ class TeacherModel {
       addressArea: json['current_residence_address_area'],
       addressStreet: json['current_residence_address_street'],
       addressBuilding: json['current_residence_address_building'],
-      preservedParts: json['preserved_parts'],
-      partsTestedByEndowments: json['parts_tested_by_the_endowments'],
+      preservedParts: (json['preserved_parts'] as List?)
+          ?.map((e) => e.toString())
+          .toList(),
+      partsTestedByEndowments: (json['parts_tested_by_the_endowments'] as List?)
+          ?.map((e) => e.toString())
+          .toList(),
       imageUrl: json['image_url'],
       isMojaz: json['is_mojaz'],
       isWorking: json['is_working'],
@@ -86,12 +89,7 @@ class TeacherModel {
       role: json['role'] ?? '',
       createdAt: json['created_at'] ?? '',
       updatedAt: json['updated_at'] ?? '',
-      userType: json['userType'] ?? '',
+      userType: json['userType'],
     );
-  } catch (e) {
-    print('❌ خطأ في fromJson: $e');
-    rethrow;
   }
-}
-
 }

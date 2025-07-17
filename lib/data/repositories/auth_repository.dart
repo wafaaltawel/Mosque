@@ -11,7 +11,7 @@ class AuthRepository implements AuthRepositoryInterface {
   @override
   Future<void> login({required String phone, required String password}) async {
     final response = await api.post(
-      '${AppConstants.baseUrl}/auth/login',
+      '${AppConstants.baseUrl}/auth/login/teacher',
       data: {'mobile_phone_number': phone, 'password': password},
     );
 
