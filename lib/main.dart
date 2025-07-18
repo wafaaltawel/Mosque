@@ -15,10 +15,13 @@ import 'package:quran/presentation/screens/splash_screen.dart';
 import 'package:quran/presentation/screens/campaigns_screen.dart';
 import 'package:quran/presentation/screens/groups_screen.dart';
 import 'package:quran/presentation/screens/listening_screen.dart';
-import 'core/network/api_service.dart';
-import 'core/network/dio_helper.dart';
 import 'package:quran/data/repositories/evaluation_repository.dart';
 import 'package:quran/presentation/blocs/evaluation/evaluation_bloc.dart';
+import 'package:quran/data/repositories/mistake_repository.dart';
+import 'package:quran/presentation/blocs/mistake/mistake_bloc.dart';
+import 'package:quran/presentation/screens/mistakes_screen.dart';
+import 'core/network/api_service.dart';
+import 'core/network/dio_helper.dart';
 
 void main() {
   final dio = DioHelper.createDio(); // ✅ إنشاء Dio
@@ -28,6 +31,7 @@ void main() {
   final authRepo = AuthRepository(apiService); // ✅ مستودع تسجيل الدخول
   final teacherRepo = TeacherRepository(apiService);
   final evaluationRepo = EvaluationRepository(apiService);
+  final mistakeRepo = MistakeRepository(apiService);
 
   runApp(
     MultiBlocProvider(
@@ -40,6 +44,9 @@ void main() {
         BlocProvider(
           create: (_) => EvaluationBloc(evaluationRepo),
         ), // Provide EvaluationBloc globally
+        BlocProvider(
+          create: (_) => MistakeBloc(mistakeRepo),
+        ), // Provide MistakeBloc globally
       ],
       child: const MyApp(),
     ),
@@ -72,6 +79,7 @@ class MyApp extends StatelessWidget {
         '/campaigns': (_) => const CampaignsScreen(),
         '/groups': (_) => const GroupsScreen(),
         '/listening': (_) => const ListeningScreen(),
+        '/mistakes': (_) => const MistakesScreen(),
       },
     );
   }

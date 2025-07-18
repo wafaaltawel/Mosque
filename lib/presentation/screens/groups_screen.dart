@@ -9,6 +9,8 @@ import 'package:quran/presentation/blocs/main/main_event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran/presentation/blocs/evaluation/evaluation_bloc.dart';
 import 'package:quran/presentation/blocs/evaluation/evaluation_event.dart';
+import 'package:quran/presentation/blocs/mistake/mistake_bloc.dart';
+import 'package:quran/presentation/blocs/mistake/mistake_event.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({Key? key}) : super(key: key);
@@ -72,6 +74,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                     context.read<EvaluationBloc>().add(
                       LoadEvaluations(campaignId),
                     );
+                    context.read<MistakeBloc>().add(LoadMistakes());
                   }
                   Navigator.pushReplacementNamed(context, '/home');
                 },
