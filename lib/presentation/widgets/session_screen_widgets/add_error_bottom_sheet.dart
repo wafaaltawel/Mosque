@@ -6,15 +6,35 @@ import 'package:quran/presentation/blocs/mistake/mistake_state.dart';
 import 'package:quran/data/models/session_error_model.dart';
 
 class AddErrorBottomSheet extends StatefulWidget {
-  const AddErrorBottomSheet({Key? key}) : super(key: key);
+  final int currentPage;
+  final int startPage;
+  final int endPage;
+  const AddErrorBottomSheet({
+    Key? key,
+    required this.currentPage,
+    required this.startPage,
+    required this.endPage,
+  }) : super(key: key);
 
   @override
   State<AddErrorBottomSheet> createState() => _AddErrorBottomSheetState();
 }
 
 class _AddErrorBottomSheetState extends State<AddErrorBottomSheet> {
-  final TextEditingController pageController = TextEditingController();
+  late final TextEditingController pageController;
   Mistake? selectedMistake;
+
+  @override
+  void initState() {
+    super.initState();
+    pageController = TextEditingController(text: widget.currentPage.toString());
+  }
+
+  @override
+  void dispose() {
+    pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,9 +95,10 @@ class _AddErrorBottomSheetState extends State<AddErrorBottomSheet> {
             TextField(
               controller: pageController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'رقم الصفحة',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
+                helperText: 'من ${widget.startPage} إلى ${widget.endPage}',
               ),
             ),
             const SizedBox(height: 20),
@@ -94,6 +115,16 @@ class _AddErrorBottomSheetState extends State<AddErrorBottomSheet> {
                     return;
                   }
                   final int page = int.tryParse(pageController.text) ?? 0;
+                  if (page < widget.startPage || page > widget.endPage) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          "رقم الصفحة يجب أن يكون بين ${widget.startPage} و ${widget.endPage}",
+                        ),
+                      ),
+                    );
+                    return;
+                  }
                   Navigator.pop(
                     context,
                     SessionErrorModel(

@@ -91,7 +91,11 @@ class _SessionScreenState extends State<SessionScreen> {
                         final error = await showModalBottomSheet(
                           context: context,
                           isScrollControlled: true,
-                          builder: (context) => const AddErrorBottomSheet(),
+                          builder: (context) => AddErrorBottomSheet(
+                            currentPage: state.currentPage,
+                            startPage: widget.startPage,
+                            endPage: widget.endPage,
+                          ),
                         );
                         if (error != null) {
                           context.read<SessionBloc>().add(AddError(error));
