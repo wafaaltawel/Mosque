@@ -7,7 +7,7 @@ import 'package:quran/presentation/widgets/session_screen_widgets/session_button
 import 'package:quran/presentation/widgets/session_screen_widgets/session_ditels.dart';
 import 'package:quran/presentation/widgets/session_screen_widgets/session_timer.dart';
 import 'package:quran/presentation/widgets/session_screen_widgets/showErrorDialog.dart';
-
+import 'package:quran/presentation/widgets/session_screen_widgets/add_error_bottom_sheet.dart';
 
 class SessionScreen extends StatefulWidget {
   final int studentid;
@@ -69,16 +69,27 @@ class _SessionScreenState extends State<SessionScreen> {
                   onEndSession: () {
                     context.read<SessionBloc>().add(EndSession());
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('تم تسجيل الجلسة بنجاح'), backgroundColor: Colors.green),
+                      const SnackBar(
+                        content: Text('تم تسجيل الجلسة بنجاح'),
+                        backgroundColor: Colors.green,
+                      ),
                     );
-                    Future.delayed(const Duration(seconds: 2), () => Navigator.pop(context, true));
+                    Future.delayed(
+                      const Duration(seconds: 2),
+                      () => Navigator.pop(context, true),
+                    );
                   },
                   onEndPage: () => context.read<SessionBloc>().add(EndPage()),
-                  onAddError: () => showErrorDialog(context).then((error) {
+                  onAddError: () async {
+                    final error = await showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (context) => const AddErrorBottomSheet(),
+                    );
                     if (error != null) {
-                      context.read<SessionBloc>().add(AddError( error));
+                      context.read<SessionBloc>().add(AddError(error));
                     }
-                  }),
+                  },
                 ),
                 const SizedBox(height: 32),
                 SessionDetails(state: state),

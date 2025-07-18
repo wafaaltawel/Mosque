@@ -5,6 +5,7 @@ import 'package:quran/core/constants/baseUrl.dart';
 import 'package:quran/data/models/session_error_model.dart';
 import 'package:quran/presentation/screens/login_screen.dart';
 import '../../core/network/api_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SessionRepository {
   final ApiService api;
@@ -45,13 +46,17 @@ class SessionRepository {
   }
 
   Future<List<SessionErrorModel>> fetchErrors() async {
+    final prefs = await SharedPreferences.getInstance();
+    final campaignId = prefs.getInt('campaign_id');
+    if (campaignId == null) {
+      throw Exception("Campaign ID is null. Please select a campaign.");
+    }
     final response = await api.get(
-      '${AppConstants.baseUrl}/mistakes/campaign/${1}',
+      '${AppConstants.baseUrl}/mistakes',
+      options: Options(headers: {"campaign_id": campaignId}),
     );
-
-   final List<dynamic> list = response;
-return list.map((e) => SessionErrorModel.fromJson(e)).toList();
-
+    final List<dynamic> list = response;
+    return list.map((e) => SessionErrorModel.fromJson(e)).toList();
   }
 }
 

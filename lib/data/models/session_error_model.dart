@@ -2,32 +2,37 @@ class SessionErrorModel {
   final int id;
   final int campaignId;
   final String title;
-  final int removedPoints;
-  final int? pageNumber; // أضف هذا لو لم يكن موجود
+  final int reducedMarks;
+  final bool isRelated;
+  final int? pageNumber;
 
   SessionErrorModel({
     required this.id,
     required this.campaignId,
     required this.title,
-    required this.removedPoints,
+    required this.reducedMarks,
+    required this.isRelated,
     this.pageNumber,
   });
 
   factory SessionErrorModel.fromJson(Map<String, dynamic> json) {
     return SessionErrorModel(
       id: json['id'],
-      campaignId: json['campaignId'],
+      campaignId: json['campaign_id'],
       title: json['title'],
-      removedPoints: json['removed_points'],
+      reducedMarks: json['reduced_marks'],
+      isRelated: json['is_related'],
+      pageNumber: json['pageNumber'],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       "id": id,
-      "campaignId": campaignId,
+      "campaign_id": campaignId,
       "title": title,
-      "removed_points": removedPoints,
+      "reduced_marks": reducedMarks,
+      "is_related": isRelated,
       "pageNumber": pageNumber,
     };
   }
