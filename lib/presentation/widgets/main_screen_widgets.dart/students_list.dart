@@ -6,8 +6,13 @@ import '../../student_details_screen.dart';
 
 class StudentsList extends StatelessWidget {
   final List<MyStudent> students;
+  final int groupId;
 
-  const StudentsList({super.key, required this.students});
+  const StudentsList({
+    super.key,
+    required this.students,
+    required this.groupId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +27,8 @@ class StudentsList extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => StudentDetailsScreen(student: student),
+                builder: (context) =>
+                    StudentDetailsScreen(student: student, groupId: groupId),
               ),
             );
           },

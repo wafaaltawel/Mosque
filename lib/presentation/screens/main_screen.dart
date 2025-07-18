@@ -21,7 +21,9 @@ class MainScreen extends StatelessWidget {
           return Column(
             children: [
               ClassInfoCard(group: group),
-              Expanded(child: StudentsList(students: students)),
+              Expanded(
+                child: StudentsList(students: students, groupId: group.id),
+              ),
             ],
           );
         }

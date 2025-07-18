@@ -3,11 +3,17 @@ import 'package:quran/data/models/my_group_model.dart';
 import 'package:quran/data/repositories/main_repositries.dart';
 import 'package:quran/core/network/api_service.dart';
 import 'package:quran/core/network/dio_helper.dart';
+import 'package:quran/data/models/attendancemodel.dart';
+import 'package:quran/data/repositories/attendancer_repository.dart';
 
 class StudentDetailsScreen extends StatefulWidget {
   final MyStudent student;
-  const StudentDetailsScreen({Key? key, required this.student})
-    : super(key: key);
+  final int groupId;
+  const StudentDetailsScreen({
+    Key? key,
+    required this.student,
+    required this.groupId,
+  }) : super(key: key);
 
   @override
   State<StudentDetailsScreen> createState() => _StudentDetailsScreenState();
@@ -15,12 +21,18 @@ class StudentDetailsScreen extends StatefulWidget {
 
 class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
   late Future<MyStudent> _studentFuture;
+  late Future<List<AttendanceModel>> _attendanceFuture;
 
   @override
   void initState() {
     super.initState();
     final repo = MainRepository(ApiService(DioHelper.createDio()));
     _studentFuture = repo.fetchStudentById(widget.student.id);
+    _attendanceFuture = AttendanceRepository(ApiService(DioHelper.createDio()))
+        .fetchStudentAttendance(
+          groupId: widget.groupId,
+          studentId: widget.student.id,
+        );
   }
 
   @override
@@ -75,7 +87,7 @@ class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
                   child: TabBarView(
                     children: [
                       Center(child: Text('تسميع')),
-                      Center(child: Text('حضور')),
+                      _buildAttendanceTab(),
                       _buildInfoTab(student),
                     ],
                   ),
@@ -85,6 +97,92 @@ class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
           },
         ),
       ),
+    );
+  }
+
+  Widget _buildAttendanceTab() {
+    return FutureBuilder<List<AttendanceModel>>(
+      future: _attendanceFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return Center(child: Text('خطأ في تحميل سجل الحضور'));
+        }
+        final records = snapshot.data ?? [];
+        if (records.isEmpty) {
+          return const Center(child: Text('لا يوجد سجلات حضور'));
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: records.length,
+          itemBuilder: (context, index) {
+            final record = records[index];
+            String statusLabel;
+            Color statusColor;
+            const appGreen = Color(0xFF2b836b);
+            switch (record.status) {
+              case 'ATTEND':
+                statusLabel = 'حاضر';
+                statusColor = appGreen;
+                break;
+              case 'MISS':
+                statusLabel = 'غائب';
+                statusColor = Colors.red;
+                break;
+              case 'DELAY':
+                statusLabel = 'متأخر';
+                statusColor = Colors.orange;
+                break;
+              default:
+                statusLabel = record.status;
+                statusColor = Colors.grey;
+            }
+            String formatDate(String iso) {
+              try {
+                final date = DateTime.parse(iso);
+                return '${date.day}/${date.month}/${date.year}';
+              } catch (_) {
+                return iso;
+              }
+            }
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusColor,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    statusLabel,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                title: Text(
+                  formatDate(record.date),
+                  textAlign: TextAlign.right,
+                ),
+                subtitle: record.delay > 0
+                    ? Text(
+                        'مدة التأخير: ${record.delay} دقيقة',
+                        textAlign: TextAlign.right,
+                      )
+                    : null,
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
