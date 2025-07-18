@@ -10,7 +10,7 @@ class EvaluationBloc extends Bloc<EvaluationEvent, EvaluationState> {
     on<LoadEvaluations>((event, emit) async {
       emit(EvaluationLoading());
       try {
-        final evaluations = await repository.fetchEvaluations(event.campaignId);
+        final evaluations = await repository.fetchEvaluations();
         emit(EvaluationLoaded(evaluations));
       } catch (e) {
         emit(EvaluationError(e.toString()));

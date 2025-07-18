@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quran/presentation/blocs/main/main_bloc.dart';
 import 'package:quran/presentation/blocs/main/main_event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:quran/presentation/blocs/evaluation/evaluation_bloc.dart';
+import 'package:quran/presentation/blocs/evaluation/evaluation_event.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({Key? key}) : super(key: key);
@@ -64,6 +66,13 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   context.read<MainBloc>().add(
                     SetSelectedGroup(group, group.students),
                   );
+                  // Load evaluations for the selected campaign
+                  final campaignId = prefs.getInt('campaign_id');
+                  if (campaignId != null) {
+                    context.read<EvaluationBloc>().add(
+                      LoadEvaluations(campaignId),
+                    );
+                  }
                   Navigator.pushReplacementNamed(context, '/home');
                 },
               );

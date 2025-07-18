@@ -9,9 +9,10 @@ class EvaluationRepository {
 
   EvaluationRepository(this.api);
 
-  Future<List<Evaluation>> fetchEvaluations(int campaignId) async {
+  Future<List<Evaluation>> fetchEvaluations() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token');
+    final campaignId = 1;
     if (token == null) throw Exception('No access token');
 
     final response = await api.get(
