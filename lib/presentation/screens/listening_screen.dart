@@ -41,10 +41,13 @@ class _ListeningScreenState extends State<ListeningScreen> {
                       context.read<ListeningBloc>().add(LoadListening());
                     },
                     child: ListView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(), // يسمح بالسحب دائمًا
+                      physics:
+                          const AlwaysScrollableScrollPhysics(), // يسمح بالسحب دائمًا
                       itemCount: state.listening.length,
                       itemBuilder: (context, index) {
-                        return ListeningSessionCard(data: state.listening[index]);
+                        return ListeningSessionCard(
+                          data: state.listening[index],
+                        );
                       },
                     ),
                   ),
