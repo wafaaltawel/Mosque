@@ -72,12 +72,12 @@ class _HomeScreenState extends State<HomeScreen> {
               body: IndexedStack(
                 index: currentIndex,
                 children: [
+                  const AttendanceScreen(),
                   const MainScreen(),
                   BlocProvider(
                     create: (_) => ListeningBloc(listeningRepository),
                     child: const ListeningScreen(),
                   ),
-                  const AttendanceScreen(),
                 ],
               ),
               bottomNavigationBar: BottomNavigationBar(
@@ -93,16 +93,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 items: const [
                   BottomNavigationBarItem(
+                    icon: Icon(Icons.check),
+                    label: 'الحضور',
+                  ),
+                  BottomNavigationBarItem(
                     icon: Icon(Icons.home),
                     label: 'الرئيسية',
                   ),
                   BottomNavigationBarItem(
                     icon: Icon(Icons.book),
                     label: 'التسميع',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.check),
-                    label: 'الحضور',
                   ),
                 ],
               ),
@@ -187,33 +187,11 @@ class _HomeScreenState extends State<HomeScreen> {
       body: IndexedStack(
         index: currentIndex,
         children: [
+          const AttendanceScreen(),
           const MainScreen(),
           BlocProvider(
             create: (_) => ListeningBloc(listeningRepository),
             child: const ListeningScreen(),
-          ),
-          Builder(
-            builder: (context) {
-              final mainState = context.watch<MainBloc>().state;
-              if (mainState is MainGroupSelected) {
-                final group = mainState.group;
-                final students = List<MyStudent>.from(mainState.students);
-                final campaignId = 0; // TODO: get campaignId if available
-                final groupId = group.id;
-                return BlocProvider(
-                  create: (_) => AttendanceBloc(
-                    attendanceRepo,
-                    List<MyStudent>.from(group.students),
-                    campaignId,
-                    groupId,
-                  ),
-                  child: Builder(
-                    builder: (context) => const AttendanceScreen(),
-                  ),
-                );
-              }
-              return const AttendanceScreen();
-            },
           ),
         ],
       ),
@@ -227,9 +205,9 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() => currentIndex = index);
         },
         items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.check), label: 'الحضور'),
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'الرئيسية'),
           BottomNavigationBarItem(icon: Icon(Icons.book), label: 'التسميع'),
-          BottomNavigationBarItem(icon: Icon(Icons.check), label: 'الحضور'),
         ],
       ),
     );

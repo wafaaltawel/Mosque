@@ -18,9 +18,9 @@ class Bottomnavigation extends StatelessWidget {
       unselectedItemColor: Colors.grey,
       onTap: onTap,
       items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.book), label: 'التسميع'),
-        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'الرئيسية'),
         BottomNavigationBarItem(icon: Icon(Icons.check), label: 'الحضور'),
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'الرئيسية'),
+        BottomNavigationBarItem(icon: Icon(Icons.book), label: 'التسميع'),
       ],
     );
   }
