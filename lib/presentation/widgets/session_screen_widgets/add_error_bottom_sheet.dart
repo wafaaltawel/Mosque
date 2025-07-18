@@ -56,7 +56,7 @@ class _AddErrorBottomSheetState extends State<AddErrorBottomSheet> {
             ),
             const SizedBox(height: 12),
             const Text(
-              "الأخطاء (Mistakes)",
+              "الأخطاء",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),

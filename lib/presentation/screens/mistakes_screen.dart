@@ -9,7 +9,7 @@ class MistakesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mistakes')),
+      appBar: AppBar(title: const Text('الأخطاء')),
       body: BlocBuilder<MistakeBloc, MistakeState>(
         builder: (context, state) {
           if (state is MistakeLoading) {
