@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:quran/data/models/mistake_model.dart';
+import 'package:quran/presentation/blocs/mistake/mistake_bloc.dart';
+import 'package:quran/presentation/blocs/mistake/mistake_state.dart';
 import 'package:quran/data/models/session_error_model.dart';
-import 'package:quran/data/repositories/session_repository.dart';
-import 'package:quran/core/network/api_service.dart';
-import 'package:quran/core/network/dio_helper.dart';
 
 class AddErrorBottomSheet extends StatefulWidget {
   const AddErrorBottomSheet({Key? key}) : super(key: key);
@@ -13,32 +14,7 @@ class AddErrorBottomSheet extends StatefulWidget {
 
 class _AddErrorBottomSheetState extends State<AddErrorBottomSheet> {
   final TextEditingController pageController = TextEditingController();
-  List<SessionErrorModel> errors = [];
-  SessionErrorModel? selectedError;
-  bool isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetchErrors();
-  }
-
-  Future<void> _fetchErrors() async {
-    setState(() => isLoading = true);
-    try {
-      final repo = SessionRepository(ApiService(DioHelper.createDio()));
-      final fetched = await repo.fetchErrors();
-      setState(() {
-        errors = fetched;
-        isLoading = false;
-      });
-    } catch (e) {
-      setState(() => isLoading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('فشل تحميل الأخطاء')));
-    }
-  }
+  Mistake? selectedMistake;
 
   @override
   Widget build(BuildContext context) {
@@ -66,43 +42,34 @@ class _AddErrorBottomSheetState extends State<AddErrorBottomSheet> {
             const SizedBox(height: 8),
             SizedBox(
               height: 150,
-              child: isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : errors.isEmpty
-                  ? const Center(child: Text('لا يوجد أخطاء'))
-                  : ListView.builder(
-                      itemCount: errors.length,
+              child: BlocBuilder<MistakeBloc, MistakeState>(
+                builder: (context, state) {
+                  if (state is MistakeLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  } else if (state is MistakeLoaded) {
+                    final mistakes = state.mistakes;
+                    if (mistakes.isEmpty) {
+                      return const Center(child: Text('لا يوجد أخطاء'));
+                    }
+                    return ListView.builder(
+                      itemCount: mistakes.length,
                       itemBuilder: (context, index) {
-                        final error = errors[index];
-                        return RadioListTile<SessionErrorModel>(
-                          title: Row(
-                            children: [
-                              Expanded(child: Text(error.title)),
-                              Text(
-                                '(-${error.reducedMarks})',
-                                style: TextStyle(
-                                  color: Colors.red,
-                                  fontSize: 12,
-                                ),
-                              ),
-                              if (error.isRelated)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 8.0),
-                                  child: Icon(
-                                    Icons.link,
-                                    size: 16,
-                                    color: Colors.teal,
-                                  ),
-                                ),
-                            ],
-                          ),
-                          value: error,
-                          groupValue: selectedError,
+                        final mistake = mistakes[index];
+                        return RadioListTile<Mistake>(
+                          title: Text(mistake.title),
+                          value: mistake,
+                          groupValue: selectedMistake,
                           onChanged: (value) =>
-                              setState(() => selectedError = value),
+                              setState(() => selectedMistake = value),
                         );
                       },
-                    ),
+                    );
+                  } else if (state is MistakeError) {
+                    return Center(child: Text(state.message));
+                  }
+                  return const SizedBox();
+                },
+              ),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -118,7 +85,7 @@ class _AddErrorBottomSheetState extends State<AddErrorBottomSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  if (selectedError == null || pageController.text.isEmpty) {
+                  if (selectedMistake == null || pageController.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text("اختر الخطأ وأدخل رقم الصفحة"),
@@ -127,15 +94,17 @@ class _AddErrorBottomSheetState extends State<AddErrorBottomSheet> {
                     return;
                   }
                   final int page = int.tryParse(pageController.text) ?? 0;
-                  final errorWithPage = SessionErrorModel(
-                    id: selectedError!.id,
-                    campaignId: selectedError!.campaignId,
-                    title: selectedError!.title,
-                    reducedMarks: selectedError!.reducedMarks,
-                    isRelated: selectedError!.isRelated,
-                    pageNumber: page,
+                  Navigator.pop(
+                    context,
+                    SessionErrorModel(
+                      id: selectedMistake!.id,
+                      campaignId: selectedMistake!.campaignId,
+                      title: selectedMistake!.title,
+                      reducedMarks: selectedMistake!.reducedMarks,
+                      isRelated: selectedMistake!.isRelated,
+                      pageNumber: page,
+                    ),
                   );
-                  Navigator.pop(context, errorWithPage);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal,
