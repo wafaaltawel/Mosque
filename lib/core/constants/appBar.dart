@@ -16,17 +16,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: true,
       title: BlocBuilder<MainBloc, MainState>(
         builder: (context, state) {
-          if (state is MainLoaded) {
-            return Text(
-              'منصة حلقات',
-              style: FontStyles.bodyText.copyWith(
-                fontSize: 25,
-                color: Colors.black,
-                fontWeight: FontWeight.bold,
-              ),
-            );
-          }
-          return const Text("", style: TextStyle(color: Colors.black));
+          return Text(
+            'منصة حلقات',
+            style: FontStyles.bodyText.copyWith(
+              fontSize: 25,
+              color: Colors.black,
+              fontWeight: FontWeight.bold,
+            ),
+          );
         },
       ),
       actions: const [
