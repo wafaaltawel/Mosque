@@ -77,7 +77,7 @@ class ListeningSessionCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        "${data.student.firstName} ${data.student.lastName}",
+                        "${data.student.firstName} ${data.student.lastName ?? ''}",
                         style: FontStyles.bodyText.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -108,7 +108,7 @@ class ListeningSessionCard extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text(
-                      "${data.student.firstName[0]}${data.student.lastName?[0]}",
+                      "${data.student.firstName.isNotEmpty ? data.student.firstName[0] : ''}${(data.student.lastName != null && data.student.lastName!.isNotEmpty) ? data.student.lastName![0] : ''}",
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

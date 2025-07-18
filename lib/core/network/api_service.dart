@@ -3,20 +3,17 @@ import 'package:quran/core/constants/baseUrl.dart';
 import 'package:quran/data/models/listening_model.dart';
 import 'package:quran/presentation/screens/login_screen.dart';
 import '../../data/models/main_data_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
   final Dio dio;
 
   ApiService(this.dio);
 
-  Future<dynamic> post(
-  String path, {
-  dynamic data,
-  Options? options,
-}) async {
-  final response = await dio.post(path, data: data, options: options);
-  return response.data;
-}
+  Future<dynamic> post(String path, {dynamic data, Options? options}) async {
+    final response = await dio.post(path, data: data, options: options);
+    return response.data;
+  }
 
   Future<MainDataModel> fetchMainData() async {
     final teacherId = await SessionManager.getTeacherId(); // 🔥 نحصل على ID
@@ -32,24 +29,27 @@ class ApiService {
   }
 
   Future<List<ListeningModel>> fetchListeningData() async {
-  final teacherId = await SessionManager.getTeacherId();
-  if (teacherId == null) {
-    throw Exception("Teacher ID is null. Please login again.");
+    final teacherId = await SessionManager.getTeacherId();
+    if (teacherId == null) {
+      throw Exception("Teacher ID is null. Please login again.");
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final campaignId = prefs.getInt('campaign_id');
+    if (campaignId == null) {
+      throw Exception("Campaign ID is null. Please select a campaign.");
+    }
+    final response = await dio.get(
+      '${AppConstants.baseUrl}/saving-sessions/filter?dateTo=2025-12-31&dateFrom=2024-01-01&teacherId=$teacherId&campaignId=$campaignId',
+    );
+    final data = response.data;
+    print('check your response: ');
+    print(data);
+    if (data is List) {
+      return data.map((item) => ListeningModel.fromJson(item)).toList();
+    } else {
+      throw Exception("Unexpected response format: expected a list");
+    }
   }
-
-  final response = await dio.get(
-    '${AppConstants.baseUrl}/saving-sessions/filter?dateTo=2025-12-31&dateFrom=2024-01-01&teacherId=$teacherId',
-  );
-
-  final data = response.data;
-
-  if (data is List) {
-    return data.map((item) => ListeningModel.fromJson(item)).toList();
-  } else {
-    throw Exception("Unexpected response format: expected a list");
-  }
-}
-
 
   Future<void> startListeningSession({
     required int studentId,

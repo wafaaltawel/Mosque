@@ -17,6 +17,9 @@ import 'package:quran/presentation/screens/main_screen.dart';
 import 'package:quran/presentation/screens/attendance_screen.dart';
 import 'package:quran/presentation/widgets/home_widgets/buildEmptyState.dart';
 import 'package:quran/data/models/my_group_model.dart';
+import 'package:quran/presentation/screens/listening_screen.dart';
+import 'package:quran/data/repositories/listening_repository.dart';
+import 'package:quran/presentation/blocs/listening/listening_bloc.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -53,6 +56,9 @@ class _HomeScreenState extends State<HomeScreen> {
           final students = state.students;
           final campaignId = 0; // TODO: get campaignId if available
           final groupId = group.id;
+          final listeningRepository = ListeningRepository(
+            ApiService(DioHelper.createDio()),
+          );
           return BlocProvider(
             create: (_) => AttendanceBloc(
               attendanceRepo,
@@ -65,7 +71,14 @@ class _HomeScreenState extends State<HomeScreen> {
               appBar: CustomAppBar(),
               body: IndexedStack(
                 index: currentIndex,
-                children: [const MainScreen(), const AttendanceScreen()],
+                children: [
+                  const MainScreen(),
+                  BlocProvider(
+                    create: (_) => ListeningBloc(listeningRepository),
+                    child: const ListeningScreen(),
+                  ),
+                  const AttendanceScreen(),
+                ],
               ),
               bottomNavigationBar: BottomNavigationBar(
                 currentIndex: currentIndex,
@@ -82,6 +95,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   BottomNavigationBarItem(
                     icon: Icon(Icons.home),
                     label: 'الرئيسية',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.book),
+                    label: 'التسميع',
                   ),
                   BottomNavigationBarItem(
                     icon: Icon(Icons.check),
@@ -161,6 +178,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget buildScaffold() {
+    final listeningRepository = ListeningRepository(
+      ApiService(DioHelper.createDio()),
+    );
     return Scaffold(
       backgroundColor: const Color(0xfff3f6fb),
       appBar: CustomAppBar(),
@@ -168,6 +188,10 @@ class _HomeScreenState extends State<HomeScreen> {
         index: currentIndex,
         children: [
           const MainScreen(),
+          BlocProvider(
+            create: (_) => ListeningBloc(listeningRepository),
+            child: const ListeningScreen(),
+          ),
           Builder(
             builder: (context) {
               final mainState = context.watch<MainBloc>().state;
@@ -204,6 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'الرئيسية'),
+          BottomNavigationBarItem(icon: Icon(Icons.book), label: 'التسميع'),
           BottomNavigationBarItem(icon: Icon(Icons.check), label: 'الحضور'),
         ],
       ),

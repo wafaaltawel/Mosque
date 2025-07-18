@@ -2,6 +2,7 @@ import 'dart:async'; // ⬅️ نحتاج هذا لـ Future.delayed
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran/data/models/listening_model.dart';
+import 'package:quran/data/models/my_group_model.dart';
 import 'package:quran/data/repositories/listening_repository.dart';
 import 'listening_event.dart';
 import 'listening_state.dart';
@@ -13,7 +14,8 @@ class ListeningBloc extends Bloc<ListeningEvent, ListeningState> {
     on<LoadListening>((event, emit) async {
       emit(ListeningLoading());
       try {
-        final data = await repository.getListeningData(); // ✅ List<ListeningModel>
+        final data = await repository
+            .getListeningData(); // ✅ List<ListeningModel>
         emit(ListeningLoaded(data));
       } catch (e) {
         print('فشل تحميل جلسات التسميع: $e');
