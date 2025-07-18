@@ -5,6 +5,10 @@ import 'package:quran/core/network/api_service.dart';
 import 'package:quran/core/network/dio_helper.dart';
 import 'package:quran/data/models/attendancemodel.dart';
 import 'package:quran/data/repositories/attendancer_repository.dart';
+import 'package:quran/data/repositories/listening_repository.dart';
+import 'package:quran/presentation/widgets/listening_widgets/listeningsessioncard.dart';
+import 'package:quran/data/models/listening_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class StudentDetailsScreen extends StatefulWidget {
   final MyStudent student;
@@ -22,6 +26,7 @@ class StudentDetailsScreen extends StatefulWidget {
 class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
   late Future<MyStudent> _studentFuture;
   late Future<List<AttendanceModel>> _attendanceFuture;
+  late Future<List<ListeningModel>> _savingSessionsFuture;
 
   @override
   void initState() {
@@ -33,6 +38,23 @@ class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
           groupId: widget.groupId,
           studentId: widget.student.id,
         );
+    _loadSavingSessions();
+  }
+
+  void _loadSavingSessions() async {
+    final prefs = await SharedPreferences.getInstance();
+    final campaignId = prefs.getInt('campaign_id') ?? 0;
+    final teacherId = prefs.getInt('teacher_id') ?? 0;
+    setState(() {
+      _savingSessionsFuture =
+          ListeningRepository(
+            ApiService(DioHelper.createDio()),
+          ).fetchSavingSessions(
+            campaignId: campaignId,
+            teacherId: teacherId,
+            studentId: widget.student.id,
+          );
+    });
   }
 
   @override
@@ -86,7 +108,7 @@ class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      Center(child: Text('تسميع')),
+                      _buildSavingSessionsTab(),
                       _buildAttendanceTab(),
                       _buildInfoTab(student),
                     ],
@@ -97,6 +119,29 @@ class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
           },
         ),
       ),
+    );
+  }
+
+  Widget _buildSavingSessionsTab() {
+    return FutureBuilder<List<ListeningModel>>(
+      future: _savingSessionsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return Center(child: Text('خطأ في تحميل جلسات التسميع'));
+        }
+        final sessions = snapshot.data ?? [];
+        if (sessions.isEmpty) {
+          return const Center(child: Text('لا يوجد جلسات تسميع'));
+        }
+        return ListView.builder(
+          itemCount: sessions.length,
+          itemBuilder: (context, index) {
+            return ListeningSessionCard(data: sessions[index]);
+          },
+        );
+      },
     );
   }
 
