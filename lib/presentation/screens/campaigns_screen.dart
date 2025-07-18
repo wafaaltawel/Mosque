@@ -31,34 +31,98 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Campaigns')),
-      body: FutureBuilder<List<CampaignModel>>(
-        future: _campaignsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(child: Text('Error: \\${snapshot.error}'));
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text('No campaigns found.'));
-          }
-          final campaigns = snapshot.data!;
-          return ListView.builder(
-            itemCount: campaigns.length,
-            itemBuilder: (context, index) {
-              final campaign = campaigns[index];
-              return ListTile(
-                title: Text(campaign.name),
-                subtitle: Text(campaign.mosque.name),
-                onTap: () async {
-                  await _saveCampaignId(campaign.id);
-                  Navigator.pushReplacementNamed(context, '/groups');
-                },
-              );
-            },
-          );
-        },
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF2b836b),
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          title: const Text(
+            'الدورات',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 24,
+              fontFamily: 'Almarai',
+            ),
+          ),
+          centerTitle: false,
+        ),
+        body: FutureBuilder<List<CampaignModel>>(
+          future: _campaignsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Center(child: Text('حدث خطأ: ${snapshot.error}'));
+            } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              return const Center(child: Text('لا توجد دورات.'));
+            }
+            final campaigns = snapshot.data!;
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: campaigns.length,
+              itemBuilder: (context, index) {
+                final campaign = campaigns[index];
+                return Card(
+                  color: const Color(0xFF2b836b),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: index % 2 == 0
+                          ? const Color(0xFF249e7c)
+                          : const Color(0xFF2b836b),
+                      width: 2,
+                    ),
+                  ),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  elevation: 4,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    splashColor: const Color(0xFF249e7c).withOpacity(0.2),
+                    onTap: () async {
+                      await _saveCampaignId(campaign.id);
+                      Navigator.pushReplacementNamed(context, '/groups');
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 20,
+                        horizontal: 16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            campaign.name,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 20,
+                              fontFamily: 'Almarai',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            campaign.mosque.name,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 16,
+                              fontFamily: 'Almarai',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
