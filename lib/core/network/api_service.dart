@@ -4,6 +4,7 @@ import 'package:quran/data/models/listening_model.dart';
 import 'package:quran/presentation/screens/login_screen.dart';
 import '../../data/models/main_data_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:quran/data/models/my_group_model.dart';
 
 class ApiService {
   final Dio dio;
@@ -71,5 +72,16 @@ class ApiService {
   Future<dynamic> get(String url, {Options? options}) async {
     final response = await dio.get(url, options: options);
     return response.data;
+  }
+
+  Future<MyStudent> fetchStudentById(int id) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+    if (token == null) throw Exception('No access token');
+    final response = await dio.get(
+      '${AppConstants.baseUrl}/students/$id',
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    );
+    return MyStudent.fromJson(response.data);
   }
 }

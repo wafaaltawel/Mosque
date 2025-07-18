@@ -53,6 +53,10 @@ class MainRepository {
       throw Exception('Unexpected response format');
     }
   }
+
+  Future<MyStudent> fetchStudentById(int id) {
+    return api.fetchStudentById(id);
+  }
 }
 
 // //  لل تجريب
