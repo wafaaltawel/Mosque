@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:quran/presentation/blocs/session/session_state.dart';
+import 'package:quran/data/models/evaluation_model.dart';
 
 class SessionDetails extends StatelessWidget {
   final SessionState state;
-  const SessionDetails({required this.state});
+  final List<Evaluation> evaluations;
+  const SessionDetails({required this.state, required this.evaluations});
 
   @override
   Widget build(BuildContext context) {
@@ -52,20 +54,72 @@ class SessionDetails extends StatelessWidget {
           // Add current mark display
           Align(
             alignment: Alignment.centerRight,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const Text(
-                  'العلامة الحالية',
-                  style: TextStyle(color: Colors.grey),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text(
+                      'العلامة الحالية',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                    Text(
+                      _currentMark(state).toString(),
+                      style: const TextStyle(
+                        color: Colors.teal,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  _currentMark(state).toString(),
-                  style: const TextStyle(
-                    color: Colors.teal,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                  ),
+                const SizedBox(width: 16),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text(
+                      'التقييم الحالي',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                    Builder(
+                      builder: (context) {
+                        final mark = _currentMark(state);
+                        final eval = _currentEvaluation(mark, evaluations);
+                        final isFail = eval == null;
+                        return Text(
+                          isFail ? 'راسب' : eval.title,
+                          style: TextStyle(
+                            color: isFail ? Colors.red : Colors.teal,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 16),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text('النقاط', style: TextStyle(color: Colors.grey)),
+                    Builder(
+                      builder: (context) {
+                        final mark = _currentMark(state);
+                        final eval = _currentEvaluation(mark, evaluations);
+                        final points = eval?.points ?? 0;
+                        return Text(
+                          points.toString(),
+                          style: const TextStyle(
+                            color: Colors.blue,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -102,5 +156,20 @@ class SessionDetails extends StatelessWidget {
     );
     final int mark = 100 - totalReduced;
     return mark < 0 ? 0 : mark;
+  }
+
+  // Helper to select current evaluation object
+  Evaluation? _currentEvaluation(
+    int currentMark,
+    List<Evaluation> evaluations,
+  ) {
+    final sorted = List<Evaluation>.from(evaluations)
+      ..sort((a, b) => b.minimumMarks.compareTo(a.minimumMarks));
+    for (final eval in sorted) {
+      if (currentMark >= eval.minimumMarks) {
+        return eval;
+      }
+    }
+    return null;
   }
 }

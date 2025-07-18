@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran/presentation/blocs/session/session_bloc.dart';
 import 'package:quran/presentation/blocs/session/session_event.dart';
 import 'package:quran/presentation/blocs/session/session_state.dart';
+import 'package:quran/presentation/blocs/evaluation/evaluation_bloc.dart';
+import 'package:quran/presentation/blocs/evaluation/evaluation_state.dart';
+import 'package:quran/data/models/evaluation_model.dart';
 import 'package:quran/presentation/widgets/session_screen_widgets/session_buttons.dart';
 import 'package:quran/presentation/widgets/session_screen_widgets/session_ditels.dart';
 import 'package:quran/presentation/widgets/session_screen_widgets/session_timer.dart';
@@ -96,7 +99,17 @@ class _SessionScreenState extends State<SessionScreen> {
                       },
                     ),
                     const SizedBox(height: 32),
-                    SessionDetails(state: state),
+                    BlocBuilder<EvaluationBloc, EvaluationState>(
+                      builder: (context, evalState) {
+                        final evaluations = evalState is EvaluationLoaded
+                            ? List<Evaluation>.from(evalState.evaluations)
+                            : <Evaluation>[];
+                        return SessionDetails(
+                          state: state,
+                          evaluations: evaluations,
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
