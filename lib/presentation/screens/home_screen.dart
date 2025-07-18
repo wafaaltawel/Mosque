@@ -20,6 +20,7 @@ import 'package:quran/data/models/my_group_model.dart';
 import 'package:quran/presentation/screens/listening_screen.dart';
 import 'package:quran/data/repositories/listening_repository.dart';
 import 'package:quran/presentation/blocs/listening/listening_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -30,6 +31,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int currentIndex = 1;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   late final MainRepository mainRepo;
   late final AttendanceRepository attendanceRepo;
@@ -67,8 +69,48 @@ class _HomeScreenState extends State<HomeScreen> {
               groupId,
             ),
             child: Scaffold(
+              key: _scaffoldKey,
               backgroundColor: const Color(0xfff3f6fb),
-              appBar: CustomAppBar(),
+              appBar: CustomAppBar(
+                onMenuPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+              ),
+              endDrawer: Drawer(
+                child: ListView(
+                  children: [
+                    const DrawerHeader(
+                      decoration: BoxDecoration(color: Color(0xFF2b836b)),
+                      margin: EdgeInsets.zero,
+                      padding: EdgeInsets.symmetric(
+                        vertical: 16,
+                      ), // reduce height
+                      child: Center(
+                        child: Text(
+                          'منصة حلقات',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.logout),
+                      title: const Text('تسجيل الخروج'),
+                      onTap: () async {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.remove('campaign_id');
+                        await prefs.remove('group_id');
+                        await prefs.remove('token');
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context); // Close drawer
+                        }
+                        Navigator.pushReplacementNamed(context, '/login');
+                      },
+                    ),
+                  ],
+                ),
+              ),
               body: IndexedStack(
                 index: currentIndex,
                 children: [
@@ -182,8 +224,46 @@ class _HomeScreenState extends State<HomeScreen> {
       ApiService(DioHelper.createDio()),
     );
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: const Color(0xfff3f6fb),
-      appBar: CustomAppBar(),
+      appBar: CustomAppBar(
+        onMenuPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+      ),
+      endDrawer: Drawer(
+        child: ListView(
+          children: [
+            const DrawerHeader(
+              decoration: BoxDecoration(color: Color(0xFF2b836b)),
+              margin: EdgeInsets.zero,
+              padding: EdgeInsets.symmetric(vertical: 16), // reduce height
+              child: Center(
+                child: Text(
+                  'منصة حلقات',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: const Text('تسجيل الخروج'),
+              onTap: () async {
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.remove('campaign_id');
+                await prefs.remove('group_id');
+                await prefs.remove('token');
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context); // Close drawer
+                }
+                Navigator.pushReplacementNamed(context, '/login');
+              },
+            ),
+          ],
+        ),
+      ),
       body: IndexedStack(
         index: currentIndex,
         children: [
