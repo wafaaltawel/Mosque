@@ -46,55 +46,60 @@ class _SessionScreenState extends State<SessionScreen> {
     return Scaffold(
       body: BlocBuilder<SessionBloc, SessionState>(
         builder: (context, state) {
-          return Container(
-            width: double.infinity,
-            color: const Color(0xFF2b836b),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
-                const Spacer(),
-                SessionTimer(
-                  time: _formatDuration(state.duration),
-                  currentPage: state.currentPage,
-                ),
-                const SizedBox(height: 32),
-                SessionButtons(
-                  onEndSession: () {
-                    context.read<SessionBloc>().add(EndSession());
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('تم تسجيل الجلسة بنجاح'),
-                        backgroundColor: Colors.green,
+          return SafeArea(
+            child: Container(
+              width: double.infinity,
+              color: const Color(0xFF2b836b),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () => Navigator.pop(context),
                       ),
-                    );
-                    Future.delayed(
-                      const Duration(seconds: 2),
-                      () => Navigator.pop(context, true),
-                    );
-                  },
-                  onEndPage: () => context.read<SessionBloc>().add(EndPage()),
-                  onAddError: () async {
-                    final error = await showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      builder: (context) => const AddErrorBottomSheet(),
-                    );
-                    if (error != null) {
-                      context.read<SessionBloc>().add(AddError(error));
-                    }
-                  },
+                    ),
+                    const SizedBox(height: 24),
+                    SessionTimer(
+                      time: _formatDuration(state.duration),
+                      currentPage: state.currentPage,
+                    ),
+                    const SizedBox(height: 32),
+                    SessionButtons(
+                      onEndSession: () {
+                        context.read<SessionBloc>().add(EndSession());
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('تم تسجيل الجلسة بنجاح'),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                        Future.delayed(
+                          const Duration(seconds: 2),
+                          () => Navigator.pop(context, true),
+                        );
+                      },
+                      onEndPage: () =>
+                          context.read<SessionBloc>().add(EndPage()),
+                      onAddError: () async {
+                        final error = await showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          builder: (context) => const AddErrorBottomSheet(),
+                        );
+                        if (error != null) {
+                          context.read<SessionBloc>().add(AddError(error));
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 32),
+                    SessionDetails(state: state),
+                  ],
                 ),
-                const SizedBox(height: 32),
-                SessionDetails(state: state),
-                const Spacer(),
-              ],
+              ),
             ),
           );
         },
