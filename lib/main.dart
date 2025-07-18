@@ -17,6 +17,8 @@ import 'package:quran/presentation/screens/groups_screen.dart';
 import 'package:quran/presentation/screens/listening_screen.dart';
 import 'core/network/api_service.dart';
 import 'core/network/dio_helper.dart';
+import 'package:quran/data/repositories/evaluation_repository.dart';
+import 'package:quran/presentation/blocs/evaluation/evaluation_bloc.dart';
 
 void main() {
   final dio = DioHelper.createDio(); // ✅ إنشاء Dio
@@ -25,6 +27,7 @@ void main() {
   final mainRepo = MainRepository(apiService);
   final authRepo = AuthRepository(apiService); // ✅ مستودع تسجيل الدخول
   final teacherRepo = TeacherRepository(apiService);
+  final evaluationRepo = EvaluationRepository(apiService);
 
   runApp(
     MultiBlocProvider(
@@ -34,6 +37,9 @@ void main() {
         BlocProvider(
           create: (_) => MainBloc(mainRepo),
         ), // Provide MainBloc globally
+        BlocProvider(
+          create: (_) => EvaluationBloc(evaluationRepo),
+        ), // Provide EvaluationBloc globally
       ],
       child: const MyApp(),
     ),
