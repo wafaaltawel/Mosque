@@ -22,6 +22,9 @@ class SessionRepository {
     required int durationSeconds,
     required List<SessionErrorModel> errors,
   }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final campaignId = prefs.getInt('campaign_id');
+
     final List<Map<String, dynamic>> mistakesPayload = errors
         .map(
           (e) => {
@@ -34,7 +37,7 @@ class SessionRepository {
     final data = {
       "teacherId": teacherId,
       "studentId": studentId,
-      "campaignId": 1,
+      "campaign_id": campaignId,
       "start": startPage,
       "end": endPage,
       "rating": 0, // يمكنك حسابه لاحقًا أو استلامه كمعامل

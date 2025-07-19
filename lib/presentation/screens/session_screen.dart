@@ -47,12 +47,13 @@ class _SessionScreenState extends State<SessionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF2b836b),
       body: BlocBuilder<SessionBloc, SessionState>(
         builder: (context, state) {
           return SafeArea(
             child: Container(
               width: double.infinity,
-              color: const Color(0xFF2b836b),
+              // color: const Color(0xFF2b836b), // Removed to avoid double coloring
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
               child: SingleChildScrollView(
                 child: Column(

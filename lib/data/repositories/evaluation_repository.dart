@@ -12,7 +12,7 @@ class EvaluationRepository {
   Future<List<Evaluation>> fetchEvaluations() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token');
-    final campaignId = 1;
+    final campaignId = prefs.getInt('campaign_id');
     if (token == null) throw Exception('No access token');
 
     final response = await api.get(

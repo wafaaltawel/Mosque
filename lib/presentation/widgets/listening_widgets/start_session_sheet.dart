@@ -41,15 +41,18 @@ class _StartSessionSheetState extends State<StartSessionSheet> {
   }
 
   Future<void> _fetchErrors() async {
+    if (!mounted) return;
     setState(() => isLoadingErrors = true);
     try {
       final repo = SessionRepository(apiService);
       final fetched = await repo.fetchErrors();
+      if (!mounted) return;
       setState(() {
         errors = fetched;
         isLoadingErrors = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => isLoadingErrors = false);
       ScaffoldMessenger.of(
         context,
