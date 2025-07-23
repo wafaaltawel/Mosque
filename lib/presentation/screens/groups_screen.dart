@@ -49,7 +49,11 @@ class _GroupsScreenState extends State<GroupsScreen> {
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () async {
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.remove('group_id');
+              Navigator.pushReplacementNamed(context, '/campaigns');
+            },
           ),
           title: const Text(
             'الحلقات',

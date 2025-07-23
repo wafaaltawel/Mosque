@@ -29,6 +29,16 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
     await prefs.setInt('campaign_id', id);
   }
 
+  Future<void> _logoutAndGoToLogin(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('campaign_id');
+    await prefs.remove('group_id');
+    await prefs.remove('teacher_id');
+    await prefs.remove('access_token');
+    // Navigate to login and remove all previous routes
+    Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -39,7 +49,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => _logoutAndGoToLogin(context),
           ),
           title: const Text(
             'الدورات',
