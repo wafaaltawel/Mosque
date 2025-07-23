@@ -150,7 +150,7 @@ class MyGroup {
   final int id;
   final int mosqueId;
   final String title;
-  final int groupClass;
+  final int? groupClass;
   final int currentTeacherId;
   final String createdAt;
   final String updatedAt;
