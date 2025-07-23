@@ -15,7 +15,7 @@ class TeacherBloc extends Bloc<TeacherEvent, TeacherState> {
       } catch (e, stackTrace) {
         print('❌ خطأ أثناء جلب بيانات الأستاذ: $e');
         print(stackTrace);
-        emit(TeacherError('فشل تحميل بيانات الأستاذ dsf'));
+        emit(TeacherError('فشل تحميل بيانات الأستاذ'));
       }
     });
   }

@@ -74,12 +74,14 @@ class TeacherModel {
       addressArea: json['current_residence_address_area'],
       addressStreet: json['current_residence_address_street'],
       addressBuilding: json['current_residence_address_building'],
-      preservedParts: (json['preserved_parts'] as List?)
-          ?.map((e) => e.toString())
-          .toList(),
-      partsTestedByEndowments: (json['parts_tested_by_the_endowments'] as List?)
-          ?.map((e) => e.toString())
-          .toList(),
+      preservedParts: json['preserved_parts'] is List
+          ? (json['preserved_parts'] as List).map((e) => e.toString()).toList()
+          : [],
+      partsTestedByEndowments: json['parts_tested_by_the_endowments'] is List
+          ? (json['parts_tested_by_the_endowments'] as List)
+                .map((e) => e.toString())
+                .toList()
+          : [],
       imageUrl: json['image_url'],
       isMojaz: json['is_mojaz'],
       isWorking: json['is_working'],
