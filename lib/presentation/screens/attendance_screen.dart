@@ -7,6 +7,7 @@ import 'package:quran/presentation/blocs/main/main_bloc.dart';
 import 'package:quran/presentation/blocs/main/main_state.dart';
 import 'package:quran/presentation/widgets/attendance_widgets/AttendanceListItem.dart';
 import 'package:quran/presentation/widgets/attendance_widgets/StatusSubmitButton.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AttendanceScreen extends StatefulWidget {
   const AttendanceScreen({super.key});
@@ -24,16 +25,20 @@ class _AttendancePageState extends State<AttendanceScreen> {
     setState(() => delays[studentId] = delay);
   }
 
+  Future<Map<String, int>> _loadIds() async {
+    final prefs = await SharedPreferences.getInstance();
+    final campaignId = prefs.getInt('campaign_id') ?? 0;
+    final groupId = prefs.getInt('group_id') ?? 0;
+    return {'campaignId': campaignId, 'groupId': groupId};
+  }
+
   @override
   Widget build(BuildContext context) {
     final mainState = context.watch<MainBloc>().state;
     List<MyStudent> students = [];
-    int? campaignId;
-    int? groupId;
     if (mainState is MainGroupSelected) {
       students = List<MyStudent>.from(mainState.students);
-      groupId = mainState.group.id;
-      print('AttendanceScreen students: ${students.length}');
+      print('AttendanceScreen students:  [38;5;2m${students.length} [0m');
     } else {
       print(
         'AttendanceScreen: MainBloc state is not MainGroupSelected, state: ${mainState.runtimeType}',
@@ -104,10 +109,19 @@ class _AttendancePageState extends State<AttendanceScreen> {
                   ),
           ),
           const SizedBox(height: 10),
-          StatusSubmitButton(
-            delays: delays,
-            campaignId: campaignId ?? 0,
-            groupId: groupId ?? 0,
+          FutureBuilder<Map<String, int>>(
+            future: _loadIds(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return const CircularProgressIndicator();
+              }
+              final ids = snapshot.data!;
+              return StatusSubmitButton(
+                delays: delays,
+                campaignId: ids['campaignId'] ?? 0,
+                groupId: ids['groupId'] ?? 0,
+              );
+            },
           ),
         ],
       ),

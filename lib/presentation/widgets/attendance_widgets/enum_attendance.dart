@@ -1,9 +1,4 @@
-enum AttendanceEnumStatus {
-  ATTEND,
-  MISSED,
-  DELAY,
-  NOT_TAKEN,
-}
+enum AttendanceEnumStatus { ATTEND, MISS, DELAY, NOT_TAKEN }
 
 extension AttendanceEnumHelper on AttendanceEnumStatus {
   String get apiStatus => toString().split('.').last;
@@ -11,7 +6,7 @@ extension AttendanceEnumHelper on AttendanceEnumStatus {
   int get delay {
     switch (this) {
       case AttendanceEnumStatus.ATTEND:
-      case AttendanceEnumStatus.MISSED:
+      case AttendanceEnumStatus.MISS:
       case AttendanceEnumStatus.NOT_TAKEN:
         return 0;
       case AttendanceEnumStatus.DELAY:
@@ -21,7 +16,7 @@ extension AttendanceEnumHelper on AttendanceEnumStatus {
 
   static AttendanceEnumStatus fromDelay(int delay) {
     if (delay == 0) return AttendanceEnumStatus.ATTEND;
-    if (delay == 1000) return AttendanceEnumStatus.MISSED;
+    if (delay == 1000) return AttendanceEnumStatus.MISS;
     if (delay > 0 && delay <= 90) return AttendanceEnumStatus.DELAY;
     return AttendanceEnumStatus.NOT_TAKEN;
   }

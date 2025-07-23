@@ -51,7 +51,7 @@ class StatusSubmitButton extends StatelessWidget {
             if (delay == 0) {
               status = "ATTEND";
             } else if (delay >= 1000) {
-              status = "MISSED";
+              status = "MISS";
             } else {
               status = "DELAY";
             }
